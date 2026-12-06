@@ -6,10 +6,11 @@ Extra lint rules for [shadcn/ui](https://ui.shadcn.com) projects, to run next to
 
 This is a community plugin. It is not part of shadcn/ui.
 
-| Rule                                                 | What it checks                                             |
-| ---------------------------------------------------- | ---------------------------------------------------------- |
-| [items-in-group](./docs/rules/items-in-group.md)     | `Select` and `Command` items outside their group.          |
-| [component-limits](./docs/rules/component-limits.md) | Text length per component, and uses of a variant per file. |
+| Rule                                                     | What it checks                                    |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| [require-item-group](./docs/rules/require-item-group.md) | `Select` and `Command` items outside their group. |
+| [max-text-length](./docs/rules/max-text-length.md)       | Characters of text inside a component.            |
+| [max-variant-uses](./docs/rules/max-variant-uses.md)     | Uses of a component variant in one file.          |
 
 ## Get started
 
@@ -35,7 +36,16 @@ export default defineConfig([
 ]);
 ```
 
-`recommended` turns on both rules. It allows one primary `Button` per file and `Button` labels of up to 24 characters. To change the limits, set `shadcn-extra/component-limits` yourself. Without options, `component-limits` reports nothing. `recommended` is an ESLint config, so in Oxlint copy the two rules into `.oxlintrc.json`.
+`recommended` turns on all three rules. It allows `Button` labels of up to 24 characters and one primary `Button` per file. Rules in `rules` override `recommended`. To change a limit, set the rule there. To turn a rule off, set it to `"off"`:
+
+```js
+rules: {
+  "shadcn-extra/max-text-length": ["error", { Button: 32, CardTitle: 48 }],
+  "shadcn-extra/max-variant-uses": "off",
+},
+```
+
+Without options, `max-text-length` and `max-variant-uses` report nothing. `recommended` is an ESLint config, so in Oxlint copy its rules into `.oxlintrc.json`.
 
 This plugin has no rule for padding on a component. `shadcn/no-restyle` already reports it and suggests a size instead.
 

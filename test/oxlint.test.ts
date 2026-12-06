@@ -14,8 +14,8 @@ it("runs the built plugin under Oxlint with shadcn-extra rule IDs", () => {
       plugins: [],
       jsPlugins: [join(root, "dist/index.mjs")],
       rules: {
-        "shadcn-extra/items-in-group": "error",
-        "shadcn-extra/component-limits": ["error", { Button: { maxPerVariant: { default: 1 } } }],
+        "shadcn-extra/require-item-group": "error",
+        "shadcn-extra/max-variant-uses": ["error", { Button: { default: 1 } }],
       },
     }),
   );
@@ -40,7 +40,7 @@ export const App = () => (
 
   const { diagnostics } = JSON.parse(result.stdout) as { diagnostics: { code: string }[] };
   expect(diagnostics.map((diagnostic) => diagnostic.code).sort()).toEqual([
-    "shadcn-extra(component-limits)",
-    "shadcn-extra(items-in-group)",
+    "shadcn-extra(max-variant-uses)",
+    "shadcn-extra(require-item-group)",
   ]);
 });

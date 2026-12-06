@@ -1,4 +1,4 @@
-# items-in-group
+# require-item-group
 
 Requires every `Select` item inside a `Select` group, and every `Command` item inside a `Command` group.
 
@@ -27,7 +27,7 @@ The registries of shadcn/ui, shadcn-svelte, and shadcn-vue ship the same padding
 The rule checks an import when its path matches one of the regexes and ends in `select` or `command`. It ignores a trailing `/index.js`.
 
 ```js
-"shadcn-extra/items-in-group": ["error", { componentImports: ["^@acme/ui/components/"] }]
+"shadcn-extra/require-item-group": ["error", { componentImports: ["^@acme/ui/components/"] }]
 ```
 
 ## Examples

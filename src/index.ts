@@ -1,28 +1,28 @@
 import type { Linter } from "eslint";
-import { componentLimits, type ComponentLimits } from "./rules/component-limits";
-import { itemsInGroup } from "./rules/items-in-group";
+import { maxTextLength } from "./rules/max-text-length";
+import { maxVariantUses } from "./rules/max-variant-uses";
+import { requireItemGroup } from "./rules/require-item-group";
 
-export type { ComponentLimits } from "./rules/component-limits";
-export type { ItemsInGroupOptions } from "./rules/items-in-group";
+export type { MaxTextLength } from "./rules/max-text-length";
+export type { MaxVariantUses } from "./rules/max-variant-uses";
+export type { RequireItemGroupOptions } from "./rules/require-item-group";
 
 export const rules = {
-  "component-limits": componentLimits,
-  "items-in-group": itemsInGroup,
-};
-
-const recommendedLimits: ComponentLimits = {
-  Button: { maxTextLength: 24, maxPerVariant: { default: 1 } },
+  "max-text-length": maxTextLength,
+  "max-variant-uses": maxVariantUses,
+  "require-item-group": requireItemGroup,
 };
 
 const recommended: Linter.Config = {
   name: "shadcn-extra/recommended",
   rules: {
-    "shadcn-extra/items-in-group": "error",
-    "shadcn-extra/component-limits": ["error", recommendedLimits],
+    "shadcn-extra/require-item-group": "error",
+    "shadcn-extra/max-text-length": ["error", { Button: 24 }],
+    "shadcn-extra/max-variant-uses": ["error", { Button: { default: 1 } }],
   },
 };
 
-/** `meta.name` is the rule namespace in Oxlint, so rule IDs read `shadcn-extra/items-in-group` in both linters. */
+/** `meta.name` is the rule namespace in Oxlint, so rule IDs read `shadcn-extra/require-item-group` in both linters. */
 export const plugin: {
   readonly meta: { readonly name: string };
   readonly rules: typeof rules;

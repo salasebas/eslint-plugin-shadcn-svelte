@@ -32,8 +32,8 @@ export const App = () => (
   );
 
   expect(result?.messages.map(({ ruleId, line }) => ({ ruleId, line }))).toEqual([
-    { ruleId: "shadcn-extra/component-limits", line: 5 },
-    { ruleId: "shadcn-extra/component-limits", line: 7 },
-    { ruleId: "shadcn-extra/items-in-group", line: 8 },
+    { ruleId: "shadcn-extra/max-variant-uses", line: 5 },
+    { ruleId: "shadcn-extra/max-text-length", line: 7 },
+    { ruleId: "shadcn-extra/require-item-group", line: 8 },
   ]);
 });
