@@ -1,71 +1,46 @@
-# @salasebas/eslint-plugin-shadcn-svelte
+# @salasebas/shadcn-lint-extra
 
-ESLint rules for [shadcn-svelte](https://shadcn-svelte.com) projects. They cover design-system checks that [`@shadcn/lint`](https://github.com/shadcn-ui/lint) does not: copy length, how often a variant appears in one file, and menu items that sit outside their group.
+Extra lint rules for [shadcn/ui](https://ui.shadcn.com) projects, to run next to [`@shadcn/lint`](https://github.com/shadcn-ui/lint). Runs on ESLint and Oxlint, and reads React, Svelte, and Vue templates.
 
-This is a community plugin. It is not part of shadcn-svelte or shadcn/ui.
+`@shadcn/lint` checks the classes you pass to a component. This plugin checks how you compose components: which group an item belongs in, how long a label is, and how often a variant repeats in one file.
 
-| Rule                                                 | What it checks                                                                  |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [component-limits](./docs/rules/component-limits.md) | Static text length per component, and uses of a variant per file.               |
-| [items-in-group](./docs/rules/items-in-group.md)     | `Select` and `Command` items that are not inside a `Select` or `Command` group. |
+This is a community plugin. It is not part of shadcn/ui.
 
-## Install
+| Rule                                                 | What it checks                                             |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| [items-in-group](./docs/rules/items-in-group.md)     | `Select` and `Command` items outside their group.          |
+| [component-limits](./docs/rules/component-limits.md) | Text length per component, and uses of a variant per file. |
 
-The plugin needs ESLint 9 or later and `svelte-eslint-parser`. Install `@typescript-eslint/parser` too if your components use `<script lang="ts">`.
+## Get started
 
 ```bash
-pnpm add -D @salasebas/eslint-plugin-shadcn-svelte eslint svelte-eslint-parser @typescript-eslint/parser
+pnpm add -D @salasebas/shadcn-lint-extra
 ```
 
-## Set up the rules
-
-Add the plugin to the block that parses `.svelte` files. The examples use `shadcn-svelte` as the plugin key, so rule IDs read `shadcn-svelte/items-in-group`.
+Set it up the same way as [`@shadcn/lint`](https://github.com/shadcn-ui/lint#get-started), with the same parsers, and add both plugins to the same block. In Oxlint, add `@salasebas/shadcn-lint-extra` to `jsPlugins`. Rule IDs read `shadcn-extra/<rule>` in both linters.
 
 ```js
-// eslint.config.js
-import shadcnSvelte from "@salasebas/eslint-plugin-shadcn-svelte";
-import tsParser from "@typescript-eslint/parser";
-import { defineConfig } from "eslint/config";
-import svelteParser from "svelte-eslint-parser";
+import { plugin as shadcn } from "@shadcn/lint";
+import { plugin as shadcnExtra } from "@salasebas/shadcn-lint-extra";
 
-export default defineConfig([
+export default [
   {
-    files: ["**/*.svelte"],
-    languageOptions: {
-      parser: svelteParser,
-      parserOptions: { parser: tsParser },
-    },
-    plugins: { "shadcn-svelte": shadcnSvelte },
+    plugins: { shadcn, "shadcn-extra": shadcnExtra },
     rules: {
-      "shadcn-svelte/items-in-group": "error",
-      "shadcn-svelte/component-limits": [
+      "shadcn/no-restyle": ["error", { allow: ["layout"] }],
+      "shadcn-extra/items-in-group": "error",
+      "shadcn-extra/component-limits": [
         "error",
-        {
-          Button: { maxTextLength: 24, maxPerVariant: { default: 1 } },
-          "Card.Title": { maxTextLength: 48 },
-        },
+        { Button: { maxTextLength: 24, maxPerVariant: { default: 1 } } },
       ],
     },
   },
-  {
-    files: ["src/lib/components/ui/**"],
-    rules: {
-      "shadcn-svelte/items-in-group": "off",
-      "shadcn-svelte/component-limits": "off",
-    },
-  },
-]);
+];
 ```
 
-The second block turns the rules off inside the components directory, where the registry's own files live.
+This plugin has no rule for padding on a component. `shadcn/no-restyle` already reports it and suggests a size instead.
 
-## Use it with @shadcn/lint
-
-Run both plugins side by side. `@shadcn/lint` checks the classes you pass to components. Its `shadcn/no-restyle` rule already reports padding on a component, so this plugin has no rule for that:
-
-```js
-"shadcn/no-restyle": ["error", { allow: ["layout"] }],
-```
+Oxlint reads only the `<script>` block of `.svelte` and `.vue` files, so lint Svelte and Vue templates with ESLint. `@shadcn/lint` has the same limit.
 
 ## License
 

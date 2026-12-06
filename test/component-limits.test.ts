@@ -1,20 +1,14 @@
-import { RuleTester } from "eslint";
-import svelteParser from "svelte-eslint-parser";
-import { describe, it } from "vitest";
 import { componentLimits, type ComponentLimits } from "../src/rules/component-limits";
-
-RuleTester.describe = describe;
-RuleTester.it = it;
-
-const ruleTester = new RuleTester({ languageOptions: { parser: svelteParser } });
+import { react, svelte, vue } from "./testers";
 
 const limits: ComponentLimits = {
   Button: { maxTextLength: 12, maxPerVariant: { default: 1 } },
   "Card.Title": { maxTextLength: 10 },
+  CardTitle: { maxTextLength: 10 },
 };
 const options = [limits];
 
-ruleTester.run("component-limits", componentLimits, {
+svelte.run("component-limits (Svelte)", componentLimits, {
   valid: [
     { code: '<Button>Save</Button><Button variant="outline">Cancel</Button>', options },
     {
@@ -54,6 +48,66 @@ ruleTester.run("component-limits", componentLimits, {
       code: "<Card.Title>Translation settings</Card.Title>",
       options,
       errors: [{ messageId: "tooLong" }],
+    },
+  ],
+});
+
+react.run("component-limits (React)", componentLimits, {
+  valid: [
+    {
+      code: `<><Button>Save</Button><Button variant="outline">Cancel</Button></>`,
+      options,
+    },
+    { code: "<><Button>Save</Button><Button {...props}>Open</Button></>", options },
+    {
+      code: `items.map((item) => <Button variant={active ? "secondary" : "ghost"}>{item}</Button>)`,
+      options,
+    },
+  ],
+  invalid: [
+    {
+      code: `<><Button>Save</Button><Button variant={primary ? "default" : "ghost"}>Send</Button></>`,
+      options,
+      errors: [{ messageId: "tooMany", column: 24 }],
+    },
+    {
+      code: "items.map((item) => <Button>Open {item}</Button>)",
+      options,
+      errors: [{ messageId: "repeated" }],
+    },
+    {
+      code: '<Button variant="ghost">Download <b>every</b> page</Button>',
+      options,
+      errors: [{ messageId: "tooLong", data: { component: "Button", length: "19", max: "12" } }],
+    },
+  ],
+});
+
+vue.run("component-limits (Vue)", componentLimits, {
+  valid: [
+    {
+      code: `<template><Button>Save</Button><Button variant="outline">Cancel</Button></template>`,
+      options,
+    },
+    {
+      code: `<template><Button>Save</Button><Button v-bind="props">Open</Button></template>`,
+      options,
+    },
+    {
+      code: `<template><Button>Save</Button><Button :variant="active ? 'secondary' : 'ghost'">Open</Button></template>`,
+      options,
+    },
+  ],
+  invalid: [
+    {
+      code: `<template><Button v-for="item in items" :key="item">Open {{ item }}</Button></template>`,
+      options,
+      errors: [{ messageId: "repeated" }],
+    },
+    {
+      code: `<template><card-title>Translation settings</card-title></template>`,
+      options,
+      errors: [{ messageId: "tooLong", data: { component: "CardTitle", length: "20", max: "10" } }],
     },
   ],
 });
