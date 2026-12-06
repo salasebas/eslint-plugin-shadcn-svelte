@@ -1,8 +1,8 @@
 import type { AST } from "eslint";
 import type { ImportDeclaration } from "estree";
 
-/** What a template says about a component's `variant` prop. */
-export type Variant =
+/** What a template says about one prop of a component. */
+export type PropValue =
   | { readonly kind: "unset" }
   | { readonly kind: "values"; readonly values: readonly string[] }
   | { readonly kind: "unknown" };
@@ -14,7 +14,8 @@ export type ComponentElement = {
   readonly loc: AST.SourceLocation;
   /** Static text inside the tag and its nested tags. Expressions add nothing. */
   readonly staticText: () => string;
-  readonly variant: () => Variant;
+  /** `unknown` when the value is not a string literal, or when a spread may set the prop. */
+  readonly prop: (name: string) => PropValue;
   /** True inside `{#each}`, `v-for`, or a `.map()` callback. */
   readonly insideLoop: () => boolean;
   /** Names of the components that enclose this one, nearest first. */
