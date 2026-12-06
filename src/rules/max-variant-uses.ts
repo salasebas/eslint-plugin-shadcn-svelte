@@ -1,12 +1,12 @@
 import type { Rule } from "eslint";
-import { visitComponents, type Variant } from "../readers";
+import { visitComponents, type PropValue } from "../readers";
 
 /** Uses allowed per file, keyed by component name as the tag writes it, then by variant: `{ Button: { default: 1 } }`. */
 export type MaxVariantUses = Readonly<Record<string, Readonly<Record<string, number>>>>;
 
 const DEFAULT_VARIANT = "default";
 
-function variantNames(variant: Variant): readonly string[] {
+function variantNames(variant: PropValue): readonly string[] {
   switch (variant.kind) {
     case "unset":
       return [DEFAULT_VARIANT];
@@ -55,7 +55,7 @@ export const maxVariantUses = {
       const variants = limits[component];
       if (!variants) return;
 
-      for (const variant of variantNames(element.variant())) {
+      for (const variant of variantNames(element.prop("variant"))) {
         const max = variants[variant];
         if (max === undefined) continue;
         const data = { component, variant, max: String(max) };

@@ -5,7 +5,7 @@ import { svelteReader } from "./svelte";
 import type { ComponentElement, TemplateReader } from "./types";
 import { vueReader } from "./vue";
 
-export type { ComponentElement, Variant } from "./types";
+export type { ComponentElement, PropValue } from "./types";
 
 type TemplateBodyServices = {
   defineTemplateBodyVisitor(templateVisitor: Rule.RuleListener): Rule.RuleListener;

@@ -1,6 +1,6 @@
 import type { AST } from "vue-eslint-parser";
 import { importDeclarations, isNode, parentOf, programBody, stringValues } from "./nodes";
-import type { ComponentElement, TemplateReader, Variant } from "./types";
+import type { ComponentElement, PropValue, TemplateReader } from "./types";
 
 type VElement = AST.VElement;
 
@@ -41,16 +41,16 @@ function boundName(attribute: AST.VDirective): string | null {
   return argument?.type === "VIdentifier" ? argument.name : null;
 }
 
-function variantOf(element: VElement): Variant {
+function propOf(element: VElement, name: string): PropValue {
   const attributes = element.startTag.attributes;
   for (const attribute of attributes) {
-    if (!attribute.directive && attribute.key.name === "variant") {
+    if (!attribute.directive && attribute.key.name === name) {
       return attribute.value
         ? { kind: "values", values: [attribute.value.value] }
         : { kind: "unknown" };
     }
     const bind = directive(attribute, "bind");
-    if (bind && boundName(bind) === "variant") {
+    if (bind && boundName(bind) === name) {
       const values = stringValues(bind.value?.expression);
       return values ? { kind: "values", values } : { kind: "unknown" };
     }
@@ -74,7 +74,7 @@ function read(node: unknown): ComponentElement | null {
     name,
     loc: node.startTag.loc,
     staticText: () => staticText(node.children),
-    variant: () => variantOf(node),
+    prop: (name) => propOf(node, name),
     insideLoop() {
       for (let element: unknown = node; element; element = parentOf(element)) {
         if (isNode<VElement>(element, "VElement") && hasFor(element)) return true;

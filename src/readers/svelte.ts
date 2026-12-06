@@ -1,6 +1,6 @@
 import type { AST } from "svelte-eslint-parser";
 import { importDeclarations, isNode, parentOf, programBody, stringValues } from "./nodes";
-import type { ComponentElement, TemplateReader, Variant } from "./types";
+import type { ComponentElement, PropValue, TemplateReader } from "./types";
 
 type SvelteElement = AST.SvelteElement;
 
@@ -21,21 +21,21 @@ function staticText(children: readonly SvelteElement["children"][number][]): str
     .join("");
 }
 
-function variantOf(element: SvelteElement): Variant {
+function propOf(element: SvelteElement, name: string): PropValue {
   const attributes = element.startTag.attributes;
-  const variant = attributes.find(
+  const prop = attributes.find(
     (attribute): attribute is AST.SvelteAttribute =>
-      attribute.type === "SvelteAttribute" && attribute.key.name === "variant",
+      attribute.type === "SvelteAttribute" && attribute.key.name === name,
   );
-  if (!variant) {
-    const canSetVariant = attributes.some(
+  if (!prop) {
+    const canSetProp = attributes.some(
       (attribute) =>
         attribute.type === "SvelteSpreadAttribute" ||
-        (attribute.type === "SvelteShorthandAttribute" && attribute.key.name === "variant"),
+        (attribute.type === "SvelteShorthandAttribute" && attribute.key.name === name),
     );
-    return canSetVariant ? { kind: "unknown" } : { kind: "unset" };
+    return canSetProp ? { kind: "unknown" } : { kind: "unset" };
   }
-  const [value, ...rest] = variant.value;
+  const [value, ...rest] = prop.value;
   if (!value || rest.length > 0) return { kind: "unknown" };
   const values =
     value.type === "SvelteLiteral"
@@ -52,7 +52,7 @@ function read(node: unknown): ComponentElement | null {
     name: tagName(node.name),
     loc: node.startTag.loc,
     staticText: () => staticText(node.children),
-    variant: () => variantOf(node),
+    prop: (name) => propOf(node, name),
     insideLoop() {
       for (let parent = parentOf(node); parent; parent = parentOf(parent)) {
         if (isNode<AST.SvelteEachBlock>(parent, "SvelteEachBlock")) return true;

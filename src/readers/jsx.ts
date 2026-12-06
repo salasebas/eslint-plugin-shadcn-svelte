@@ -1,6 +1,6 @@
 import type { TSESTree } from "@typescript-eslint/types";
 import { importDeclarations, isNode, parentOf, programBody, stringValues } from "./nodes";
-import type { ComponentElement, TemplateReader, Variant } from "./types";
+import type { ComponentElement, PropValue, TemplateReader } from "./types";
 
 type JSXElement = TSESTree.JSXElement;
 
@@ -32,18 +32,18 @@ function staticText(children: readonly TSESTree.JSXChild[]): string {
     .join("");
 }
 
-function variantOf(element: JSXElement): Variant {
+function propOf(element: JSXElement, name: string): PropValue {
   const attributes = element.openingElement.attributes;
-  const variant = attributes.find(
+  const prop = attributes.find(
     (attribute): attribute is TSESTree.JSXAttribute =>
-      attribute.type === "JSXAttribute" && attribute.name.name === "variant",
+      attribute.type === "JSXAttribute" && attribute.name.name === name,
   );
-  if (!variant) {
+  if (!prop) {
     return attributes.some((attribute) => attribute.type === "JSXSpreadAttribute")
       ? { kind: "unknown" }
       : { kind: "unset" };
   }
-  const value = variant.value;
+  const value = prop.value;
   const values =
     value?.type === "JSXExpressionContainer" ? stringValues(value.expression) : stringValues(value);
   return values ? { kind: "values", values } : { kind: "unknown" };
@@ -75,7 +75,7 @@ function read(node: unknown): ComponentElement | null {
     name,
     loc: node.openingElement.loc,
     staticText: () => staticText(node.children),
-    variant: () => variantOf(node),
+    prop: (name) => propOf(node, name),
     insideLoop() {
       for (let parent = parentOf(node); parent; parent = parentOf(parent)) {
         if (isLoopCallback(parent)) return true;

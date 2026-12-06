@@ -2,15 +2,16 @@
 
 Extra lint rules for [shadcn/ui](https://ui.shadcn.com) projects, to run next to [`@shadcn/lint`](https://github.com/shadcn-ui/lint). Runs on ESLint and Oxlint, and reads React, Svelte, and Vue templates.
 
-`@shadcn/lint` checks the classes you pass to a component. This plugin checks how you compose components: which group an item belongs in, how long a label is, and how often a variant repeats in one file.
+`@shadcn/lint` checks the classes you pass to a component. This plugin checks how you compose components: which group an item belongs in, how long a label is, how often a variant repeats in one file, and whether an icon button has a name.
 
 This is a community plugin. It is not part of shadcn/ui.
 
-| Rule                                                     | What it checks                                    |
-| -------------------------------------------------------- | ------------------------------------------------- |
-| [require-item-group](./docs/rules/require-item-group.md) | `Select` and `Command` items outside their group. |
-| [max-text-length](./docs/rules/max-text-length.md)       | Characters of text inside a component.            |
-| [max-variant-uses](./docs/rules/max-variant-uses.md)     | Uses of a component variant in one file.          |
+| Rule                                                                   | What it checks                                    |
+| ---------------------------------------------------------------------- | ------------------------------------------------- |
+| [require-item-group](./docs/rules/require-item-group.md)               | `Select` and `Command` items outside their group. |
+| [max-text-length](./docs/rules/max-text-length.md)                     | Characters of text inside a component.            |
+| [max-variant-uses](./docs/rules/max-variant-uses.md)                   | Uses of a component variant in one file.          |
+| [require-icon-button-label](./docs/rules/require-icon-button-label.md) | An icon `Button` without an accessible name.      |
 
 ## Get started
 
@@ -36,7 +37,7 @@ export default defineConfig([
 ]);
 ```
 
-`recommended` turns on all three rules. It allows one primary `Button` per file, `Button` labels of up to 24 characters, and tab labels of up to 20 characters. Rules in `rules` override `recommended`. To change a limit, set the rule there. To turn a rule off, set it to `"off"`:
+`recommended` turns on all four rules. It allows one primary `Button` per file, `Button` labels of up to 24 characters, and tab labels of up to 20 characters. Rules in `rules` override `recommended`. To change a limit, set the rule there. To turn a rule off, set it to `"off"`:
 
 ```js
 rules: {
