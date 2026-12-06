@@ -4,7 +4,7 @@ import { defineConfig } from "eslint/config";
 import { expect, it } from "vitest";
 import { plugin } from "../src";
 
-it("recommended reports a second primary Button, a Button label over 24 characters, and a loose SelectItem", async () => {
+it("recommended reports a second primary Button, a Button label over 24 characters, a tab label over 20 characters, and a loose SelectItem", async () => {
   const eslint = new ESLint({
     overrideConfigFile: true,
     overrideConfig: defineConfig([
@@ -25,6 +25,9 @@ export const App = () => (
     <Button variant="ghost">Download all the chapter</Button>
     <Button variant="ghost">Download all the chapters</Button>
     <SelectContent><SelectItem value="a" /></SelectContent>
+    <TabsTrigger value="a">Reading preferences</TabsTrigger>
+    <TabsTrigger value="b">Translation preferences</TabsTrigger>
+    <Tabs.Trigger value="c">Translation preferences</Tabs.Trigger>
   </>
 );
 `,
@@ -35,5 +38,7 @@ export const App = () => (
     { ruleId: "shadcn-extra/max-variant-uses", line: 5 },
     { ruleId: "shadcn-extra/max-text-length", line: 7 },
     { ruleId: "shadcn-extra/require-item-group", line: 8 },
+    { ruleId: "shadcn-extra/max-text-length", line: 10 },
+    { ruleId: "shadcn-extra/max-text-length", line: 11 },
   ]);
 });

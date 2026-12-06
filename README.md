@@ -36,7 +36,7 @@ export default defineConfig([
 ]);
 ```
 
-`recommended` turns on all three rules. It allows `Button` labels of up to 24 characters and one primary `Button` per file. Rules in `rules` override `recommended`. To change a limit, set the rule there. To turn a rule off, set it to `"off"`:
+`recommended` turns on all three rules. It allows one primary `Button` per file, `Button` labels of up to 24 characters, and tab labels of up to 20 characters. Rules in `rules` override `recommended`. To change a limit, set the rule there. To turn a rule off, set it to `"off"`:
 
 ```js
 rules: {

@@ -1,6 +1,6 @@
 {
   "name": "@salasebas/shadcn-lint-extra",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Extra shadcn/ui lint rules for ESLint and Oxlint, to use next to @shadcn/lint. Works with React, Svelte, and Vue.",
   "keywords": [
     "design-system",
