@@ -1,0 +1,39 @@
+import tsParser from "@typescript-eslint/parser";
+import { ESLint } from "eslint";
+import { defineConfig } from "eslint/config";
+import { expect, it } from "vitest";
+import { plugin } from "../src";
+
+it("recommended reports a second primary Button, a Button label over 24 characters, and a loose SelectItem", async () => {
+  const eslint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: defineConfig([
+      {
+        files: ["**/*.tsx"],
+        languageOptions: { parser: tsParser, parserOptions: { ecmaFeatures: { jsx: true } } },
+        extends: [plugin.configs.recommended],
+      },
+    ]),
+  });
+
+  const [result] = await eslint.lintText(
+    `import { SelectContent, SelectItem } from "@/components/ui/select";
+export const App = () => (
+  <>
+    <Button>Save</Button>
+    <Button>Send</Button>
+    <Button variant="ghost">Download all the chapter</Button>
+    <Button variant="ghost">Download all the chapters</Button>
+    <SelectContent><SelectItem value="a" /></SelectContent>
+  </>
+);
+`,
+    { filePath: "App.tsx" },
+  );
+
+  expect(result?.messages.map(({ ruleId, line }) => ({ ruleId, line }))).toEqual([
+    { ruleId: "shadcn-extra/component-limits", line: 5 },
+    { ruleId: "shadcn-extra/component-limits", line: 7 },
+    { ruleId: "shadcn-extra/items-in-group", line: 8 },
+  ]);
+});

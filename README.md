@@ -22,21 +22,20 @@ Set it up the same way as [`@shadcn/lint`](https://github.com/shadcn-ui/lint#get
 ```js
 import { plugin as shadcn } from "@shadcn/lint";
 import { plugin as shadcnExtra } from "@salasebas/shadcn-lint-extra";
+import { defineConfig } from "eslint/config";
 
-export default [
+export default defineConfig([
   {
-    plugins: { shadcn, "shadcn-extra": shadcnExtra },
+    plugins: { shadcn },
+    extends: [shadcnExtra.configs.recommended],
     rules: {
       "shadcn/no-restyle": ["error", { allow: ["layout"] }],
-      "shadcn-extra/items-in-group": "error",
-      "shadcn-extra/component-limits": [
-        "error",
-        { Button: { maxTextLength: 24, maxPerVariant: { default: 1 } } },
-      ],
     },
   },
-];
+]);
 ```
+
+`recommended` turns on both rules. It allows one primary `Button` per file and `Button` labels of up to 24 characters. To change the limits, set `shadcn-extra/component-limits` yourself. Without options, `component-limits` reports nothing. `recommended` is an ESLint config, so in Oxlint copy the two rules into `.oxlintrc.json`.
 
 This plugin has no rule for padding on a component. `shadcn/no-restyle` already reports it and suggests a size instead.
 
