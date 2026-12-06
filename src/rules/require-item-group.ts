@@ -2,7 +2,7 @@ import type { Rule } from "eslint";
 import type { ImportDeclaration } from "estree";
 import { importsOf, visitComponents } from "../readers";
 
-export type ItemsInGroupOptions = {
+export type RequireItemGroupOptions = {
   /** Regexes for the import paths of the project's shadcn components. */
   readonly componentImports?: readonly string[];
 };
@@ -72,7 +72,7 @@ const meta: Rule.RuleMetaData = {
   docs: {
     description:
       "Require Select and Command items inside their group, which carries the menu's padding.",
-    url: "https://github.com/salasebas/shadcn-lint-extra/blob/main/docs/rules/items-in-group.md",
+    url: "https://github.com/salasebas/shadcn-lint-extra/blob/main/docs/rules/require-item-group.md",
   },
   schema: [
     {
@@ -89,10 +89,10 @@ const meta: Rule.RuleMetaData = {
   },
 };
 
-export const itemsInGroup = {
+export const requireItemGroup = {
   meta,
   create(context: Rule.RuleContext): Rule.RuleListener {
-    const options: ItemsInGroupOptions = context.options[0] ?? {};
+    const options: RequireItemGroupOptions = context.options[0] ?? {};
     const patterns = (options.componentImports ?? DEFAULT_COMPONENT_IMPORTS).map(
       (pattern) => new RegExp(pattern),
     );

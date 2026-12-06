@@ -1,14 +1,10 @@
-import { componentLimits, type ComponentLimits } from "../src/rules/component-limits";
+import { maxVariantUses, type MaxVariantUses } from "../src/rules/max-variant-uses";
 import { react, svelte, vue } from "./testers";
 
-const limits: ComponentLimits = {
-  Button: { maxTextLength: 12, maxPerVariant: { default: 1 } },
-  "Card.Title": { maxTextLength: 10 },
-  CardTitle: { maxTextLength: 10 },
-};
+const limits: MaxVariantUses = { Button: { default: 1 } };
 const options = [limits];
 
-svelte.run("component-limits (Svelte)", componentLimits, {
+svelte.run("max-variant-uses (Svelte)", maxVariantUses, {
   valid: [
     { code: '<Button>Save</Button><Button variant="outline">Cancel</Button>', options },
     {
@@ -19,7 +15,6 @@ svelte.run("component-limits (Svelte)", componentLimits, {
     },
     { code: "<Button>Save</Button><Button {...props}>Open</Button>", options },
     { code: "<Button>Save</Button><Button variant={kind}>{label}</Button>", options },
-    { code: "<Card.Title>Settings</Card.Title><Badge>A very long badge label</Badge>", options },
   ],
   invalid: [
     {
@@ -39,20 +34,10 @@ svelte.run("component-limits (Svelte)", componentLimits, {
       options,
       errors: [{ messageId: "repeated" }],
     },
-    {
-      code: '<Button variant="ghost">Download <b>every</b> page</Button>',
-      options,
-      errors: [{ messageId: "tooLong", data: { component: "Button", length: "19", max: "12" } }],
-    },
-    {
-      code: "<Card.Title>Translation settings</Card.Title>",
-      options,
-      errors: [{ messageId: "tooLong" }],
-    },
   ],
 });
 
-react.run("component-limits (React)", componentLimits, {
+react.run("max-variant-uses (React)", maxVariantUses, {
   valid: [
     {
       code: `<><Button>Save</Button><Button variant="outline">Cancel</Button></>`,
@@ -75,15 +60,10 @@ react.run("component-limits (React)", componentLimits, {
       options,
       errors: [{ messageId: "repeated" }],
     },
-    {
-      code: '<Button variant="ghost">Download <b>every</b> page</Button>',
-      options,
-      errors: [{ messageId: "tooLong", data: { component: "Button", length: "19", max: "12" } }],
-    },
   ],
 });
 
-vue.run("component-limits (Vue)", componentLimits, {
+vue.run("max-variant-uses (Vue)", maxVariantUses, {
   valid: [
     {
       code: `<template><Button>Save</Button><Button variant="outline">Cancel</Button></template>`,
@@ -103,11 +83,6 @@ vue.run("component-limits (Vue)", componentLimits, {
       code: `<template><Button v-for="item in items" :key="item">Open {{ item }}</Button></template>`,
       options,
       errors: [{ messageId: "repeated" }],
-    },
-    {
-      code: `<template><card-title>Translation settings</card-title></template>`,
-      options,
-      errors: [{ messageId: "tooLong", data: { component: "CardTitle", length: "20", max: "10" } }],
     },
   ],
 });

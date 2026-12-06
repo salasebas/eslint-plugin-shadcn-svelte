@@ -1,4 +1,4 @@
-import { itemsInGroup } from "../src/rules/items-in-group";
+import { requireItemGroup } from "../src/rules/require-item-group";
 import { react, svelte, vue } from "./testers";
 
 const outsideGroup = (item: string, family: string) => ({
@@ -13,7 +13,7 @@ const svelteImports = `<script lang="ts">
 </script>
 `;
 
-svelte.run("items-in-group (Svelte)", itemsInGroup, {
+svelte.run("require-item-group (Svelte)", requireItemGroup, {
   valid: [
     {
       code: `${svelteImports}<Select.Content><Select.Group>{#each items as item (item)}<Select.Item value={item} />{/each}</Select.Group></Select.Content>`,
@@ -74,7 +74,7 @@ const reactImports = `import { SelectContent, SelectGroup, SelectItem } from "@/
 import { CommandGroup, CommandItem, CommandList } from "@/components/ui/command";
 `;
 
-react.run("items-in-group (React)", itemsInGroup, {
+react.run("require-item-group (React)", requireItemGroup, {
   valid: [
     {
       code: `${reactImports}<SelectContent><SelectGroup>{items.map((item) => <SelectItem value={item} />)}</SelectGroup></SelectContent>`,
@@ -97,7 +97,7 @@ import { SelectContent, SelectGroup, SelectItem } from "@/components/ui/select";
 </script>
 `;
 
-vue.run("items-in-group (Vue)", itemsInGroup, {
+vue.run("require-item-group (Vue)", requireItemGroup, {
   valid: [
     {
       code: `${vueScript}<template><SelectContent><SelectGroup><SelectItem v-for="item in items" :key="item" :value="item" /></SelectGroup></SelectContent></template>`,
