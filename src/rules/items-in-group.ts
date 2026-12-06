@@ -1,13 +1,13 @@
 import type { Rule } from "eslint";
-import type { AST } from "svelte-eslint-parser";
-import { componentName } from "../component-name";
+import type { ImportDeclaration } from "estree";
+import { importsOf, visitComponents } from "../readers";
 
 export type ItemsInGroupOptions = {
-  /** Regexes for the import paths of the project's shadcn-svelte components. */
+  /** Regexes for the import paths of the project's shadcn components. */
   readonly componentImports?: readonly string[];
 };
 
-const DEFAULT_COMPONENT_IMPORTS = ["^\\$lib/components/ui/"];
+const DEFAULT_COMPONENT_IMPORTS = ["^@/components/ui/", "^\\$lib/components/ui/"];
 
 type Family = "Select" | "Command";
 
@@ -23,26 +23,48 @@ const GROUP_EXPORTS: Readonly<Record<Family, readonly string[]>> = {
   Command: ["Group", "CommandGroup"],
 };
 
-/** `$lib/components/ui/select/index.js` and `$lib/components/ui/select` both name `select`. */
-function moduleName(source: string): string | undefined {
-  return source
-    .replace(/\/index(\.[cm]?[jt]s)?$/, "")
-    .split("/")
-    .at(-1);
+/** `@/components/ui/select/index.js` and `@/components/ui/select` both name `select`. */
+function moduleName(source: string): string {
+  return (
+    source
+      .replace(/\/index(\.[cm]?[jt]s)?$/, "")
+      .split("/")
+      .at(-1) ?? ""
+  );
 }
 
-type SvelteNode = { readonly type: string; readonly parent?: SvelteNode | null };
+type FamilyNames = {
+  readonly items: ReadonlyMap<string, Family>;
+  readonly groups: ReadonlyMap<string, Family>;
+};
 
-function isElement(node: SvelteNode): node is SvelteNode & AST.SvelteElement {
-  return node.type === "SvelteElement";
-}
-
-function ancestorNames(element: SvelteNode): string[] {
-  const names: string[] = [];
-  for (let parent = element.parent; parent; parent = parent.parent) {
-    if (isElement(parent)) names.push(componentName(parent.name));
+function familyNames(
+  imports: readonly ImportDeclaration[],
+  patterns: readonly RegExp[],
+): FamilyNames {
+  const items = new Map<string, Family>();
+  const groups = new Map<string, Family>();
+  for (const declaration of imports) {
+    const source = declaration.source.value;
+    if (typeof source !== "string" || !patterns.some((pattern) => pattern.test(source))) continue;
+    const family = FAMILY_MODULES[moduleName(source)];
+    if (!family) continue;
+    for (const specifier of declaration.specifiers) {
+      const local = specifier.local.name;
+      if (specifier.type === "ImportNamespaceSpecifier") {
+        for (const name of ITEM_EXPORTS[family]) items.set(`${local}.${name}`, family);
+        for (const name of GROUP_EXPORTS[family]) groups.set(`${local}.${name}`, family);
+      } else if (specifier.type === "ImportSpecifier") {
+        const imported =
+          specifier.imported.type === "Identifier"
+            ? specifier.imported.name
+            : String(specifier.imported.value);
+        if (ITEM_EXPORTS[family].includes(imported)) items.set(local, family);
+        if (GROUP_EXPORTS[family].includes(imported)) groups.set(local, family);
+      }
+    }
   }
-  return names;
+  return { items, groups };
 }
 
 const meta: Rule.RuleMetaData = {
@@ -50,7 +72,7 @@ const meta: Rule.RuleMetaData = {
   docs: {
     description:
       "Require Select and Command items inside their group, which carries the menu's padding.",
-    url: "https://github.com/salasebas/eslint-plugin-shadcn-svelte/blob/main/docs/rules/items-in-group.md",
+    url: "https://github.com/salasebas/shadcn-lint-extra/blob/main/docs/rules/items-in-group.md",
   },
   schema: [
     {
@@ -69,53 +91,22 @@ const meta: Rule.RuleMetaData = {
 
 export const itemsInGroup = {
   meta,
-  create(context: Rule.RuleContext) {
+  create(context: Rule.RuleContext): Rule.RuleListener {
     const options: ItemsInGroupOptions = context.options[0] ?? {};
-    const componentImports = (options.componentImports ?? DEFAULT_COMPONENT_IMPORTS).map(
+    const patterns = (options.componentImports ?? DEFAULT_COMPONENT_IMPORTS).map(
       (pattern) => new RegExp(pattern),
     );
-    const items = new Map<string, Family>();
-    const groups = new Map<string, Family>();
-    const components: AST.SvelteElement[] = [];
+    const { items, groups } = familyNames(importsOf(context), patterns);
 
-    return {
-      ImportDeclaration(node: Rule.Node) {
-        if (node.type !== "ImportDeclaration" || typeof node.source.value !== "string") return;
-        const source = node.source.value;
-        if (!componentImports.some((pattern) => pattern.test(source))) return;
-        const family = FAMILY_MODULES[moduleName(source) ?? ""];
-        if (!family) return;
-        for (const specifier of node.specifiers) {
-          const local = specifier.local.name;
-          if (specifier.type === "ImportNamespaceSpecifier") {
-            for (const name of ITEM_EXPORTS[family]) items.set(`${local}.${name}`, family);
-            for (const name of GROUP_EXPORTS[family]) groups.set(`${local}.${name}`, family);
-          } else if (specifier.type === "ImportSpecifier") {
-            const imported =
-              specifier.imported.type === "Identifier"
-                ? specifier.imported.name
-                : String(specifier.imported.value);
-            if (ITEM_EXPORTS[family].includes(imported)) items.set(local, family);
-            if (GROUP_EXPORTS[family].includes(imported)) groups.set(local, family);
-          }
-        }
-      },
-      SvelteElement(element: AST.SvelteElement) {
-        if (element.kind === "component") components.push(element);
-      },
-      "Program:exit"() {
-        for (const element of components) {
-          const item = componentName(element.name);
-          const family = items.get(item);
-          if (!family) continue;
-          if (ancestorNames(element).some((name) => groups.get(name) === family)) continue;
-          context.report({
-            loc: element.startTag.loc,
-            messageId: "outsideGroup",
-            data: { item, family },
-          });
-        }
-      },
-    };
+    return visitComponents(context, (element) => {
+      const family = items.get(element.name);
+      if (!family) return;
+      if (element.ancestorNames().some((name) => groups.get(name) === family)) return;
+      context.report({
+        loc: element.loc,
+        messageId: "outsideGroup",
+        data: { item: element.name, family },
+      });
+    });
   },
 };

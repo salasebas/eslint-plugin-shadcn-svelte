@@ -1,25 +1,31 @@
 {
-  "name": "@salasebas/eslint-plugin-shadcn-svelte",
+  "name": "@salasebas/shadcn-lint-extra",
   "version": "0.1.0",
-  "description": "ESLint rules for shadcn-svelte projects that @shadcn/lint does not cover.",
+  "description": "Extra shadcn/ui lint rules for ESLint and Oxlint, to use next to @shadcn/lint. Works with React, Svelte, and Vue.",
   "keywords": [
     "design-system",
     "eslint",
     "eslint-plugin",
     "eslintplugin",
+    "lint",
+    "oxlint",
+    "react",
     "shadcn",
     "shadcn-svelte",
-    "svelte"
+    "shadcn-ui",
+    "shadcn-vue",
+    "svelte",
+    "vue"
   ],
-  "homepage": "https://github.com/salasebas/eslint-plugin-shadcn-svelte#readme",
+  "homepage": "https://github.com/salasebas/shadcn-lint-extra#readme",
   "bugs": {
-    "url": "https://github.com/salasebas/eslint-plugin-shadcn-svelte/issues"
+    "url": "https://github.com/salasebas/shadcn-lint-extra/issues"
   },
   "license": "MIT",
   "author": "salasebas",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/salasebas/eslint-plugin-shadcn-svelte.git"
+    "url": "git+https://github.com/salasebas/shadcn-lint-extra.git"
   },
   "files": [
     "dist"
@@ -40,15 +46,17 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "tsdown && vitest run",
     "lint": "oxlint",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "prepublishOnly": "pnpm run typecheck && pnpm run test && pnpm run build"
+    "prepublishOnly": "pnpm run typecheck && pnpm run test"
   },
   "devDependencies": {
+    "@types/estree": "^1.0.11",
     "@types/node": "^26.6.11",
     "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/types": "^8.74.0",
     "eslint": "^10.16.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
@@ -56,11 +64,16 @@
     "svelte-eslint-parser": "^1.13.0",
     "tsdown": "^0.23.8",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.5.1"
   },
   "peerDependencies": {
-    "eslint": ">=9.0.0",
-    "svelte-eslint-parser": ">=1.0.0"
+    "eslint": ">=9.0.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=20.19"

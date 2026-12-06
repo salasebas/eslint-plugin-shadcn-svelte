@@ -1,68 +1,57 @@
 # items-in-group
 
-Requires every `Select` item to sit inside a `Select` group, and every `Command` item to sit inside a `Command` group.
+Requires every `Select` item inside a `Select` group, and every `Command` item inside a `Command` group.
 
 ## Why the group is required
 
-In the shadcn-svelte styles, the group carries the padding of a Select menu and a Command list. `Select.Content` and `Command.List` have none. An item outside a group therefore touches the edges of the menu.
+In the shadcn styles, the group carries the padding of a Select menu and a Command list. `SelectContent` and `CommandList` have none, so an item outside a group touches the edges of the menu.
 
-The table lists the padding on each part in shadcn-svelte's style files (`docs/src/lib/registry/styles/style-*.css`, checked at commit [`7da90a3`](https://github.com/huntabyte/shadcn-svelte/tree/7da90a37d6d55912dac175b6eac988e6830f0136/docs/src/lib/registry/styles)):
+The registries of shadcn/ui, shadcn-svelte, and shadcn-vue ship the same padding in their `style-*.css` files:
 
-| Style | `Select.Group` | `Command.Group` | `DropdownMenu.Content` |
-| ----- | -------------- | --------------- | ---------------------- |
-| luma  | `p-1.5`        | `p-1.5`         | `p-1.5`                |
-| maia  | `p-1`          | `p-1`           | `p-1`                  |
-| mira  | `p-1`          | `p-1`           | `p-1`                  |
-| nova  | `p-1`          | `p-1`           | `p-1`                  |
-| rhea  | `p-1`          | `p-1`           | `p-1`                  |
-| sera  | `p-1.5`        | `p-1.5`         | `p-1.5`                |
-| vega  | `p-1`          | `p-1`           | `p-1`                  |
-| lyra  | none           | none            | none                   |
+| Style                        | `SelectGroup`, `CommandGroup` |
+| ---------------------------- | ----------------------------- |
+| luma, sera                   | `p-1.5`                       |
+| maia, mira, nova, rhea, vega | `p-1`                         |
+| lyra                         | none                          |
 
-`lyra` puts no padding on any of these parts, so a group changes nothing there. A group never hurts in `lyra`, so the rule applies to every style.
+`lyra` has no padding on either part, so a group changes nothing there and the rule still applies.
 
-`DropdownMenu`, `ContextMenu`, and `Menubar` carry their padding on the content. Their items do not need a group, and the rule ignores them.
+`DropdownMenu`, `ContextMenu`, `Menubar`, and `Combobox` carry their padding on the content or the list. Their items need no group, and the rule ignores them.
 
 ## Options
 
-| Option             | Default                      | What it does                                                   |
-| ------------------ | ---------------------------- | -------------------------------------------------------------- |
-| `componentImports` | `["^\\$lib/components/ui/"]` | Regexes for the import paths of your shadcn-svelte components. |
+| Option             | Default                                           | What it does                                     |
+| ------------------ | ------------------------------------------------- | ------------------------------------------------ |
+| `componentImports` | `["^@/components/ui/", "^\\$lib/components/ui/"]` | Regexes for the import paths of your components. |
 
-The rule checks an import only when its path matches one of the regexes and ends in `select` or `command`. A trailing `/index.js` is ignored. For a components package such as `@acme/ui/components/select`:
+The rule checks an import when its path matches one of the regexes and ends in `select` or `command`. It ignores a trailing `/index.js`.
 
 ```js
-"shadcn-svelte/items-in-group": ["error", {
-  componentImports: ["^@acme/ui/components/"],
-}]
+"shadcn-extra/items-in-group": ["error", { componentImports: ["^@acme/ui/components/"] }]
 ```
 
 ## Examples
 
-```svelte
-<script lang="ts">
-  import * as Command from "$lib/components/ui/command/index.js";
-  import * as Select from "$lib/components/ui/select/index.js";
-</script>
+```tsx
+import { SelectContent, SelectGroup, SelectItem } from "@/components/ui/select";
+import { CommandItem, CommandList } from "@/components/ui/command";
 
-<!-- Allowed. -->
-<Select.Content>
-  <Select.Group>
-    {#each fruits as fruit (fruit.value)}
-      <Select.Item value={fruit.value}>{fruit.label}</Select.Item>
-    {/each}
-  </Select.Group>
-</Select.Content>
+// Allowed.
+<SelectContent>
+  <SelectGroup>
+    <SelectItem value="apple">Apple</SelectItem>
+  </SelectGroup>
+</SelectContent>
 
-<!-- Reported: Select.Item is outside a Select group. -->
-<Select.Content>
-  <Select.Item value="apple">Apple</Select.Item>
-</Select.Content>
+// Reported: SelectItem is outside a Select group.
+<SelectContent>
+  <SelectItem value="apple">Apple</SelectItem>
+</SelectContent>
 
-<!-- Reported: Command.Item is outside a Command group. -->
-<Command.List>
-  <Command.Item>Calendar</Command.Item>
-</Command.List>
+// Reported: CommandItem is outside a Command group.
+<CommandList>
+  <CommandItem>Calendar</CommandItem>
+</CommandList>
 ```
 
-The rule understands namespace imports (`Select.Item`), named imports (`SelectItem`, `Item`), and renamed imports. A group from another component does not count: a `Select.Item` inside `DropdownMenu.Group` is reported.
+The rule reads named imports (`SelectItem`), namespace imports (`<Select.Item>` in Svelte), and Vue's kebab-case tags (`<select-item>`). A group of another component does not count: a `SelectItem` inside `DropdownMenuGroup` is reported.

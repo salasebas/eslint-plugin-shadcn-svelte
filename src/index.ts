@@ -9,8 +9,9 @@ export const rules = {
   "items-in-group": itemsInGroup,
 };
 
-const plugin = {
-  meta: { name: "@salasebas/eslint-plugin-shadcn-svelte" },
+/** `meta.name` is the rule namespace in Oxlint, so rule IDs read `shadcn-extra/items-in-group` in both linters. */
+export const plugin = {
+  meta: { name: "shadcn-extra" },
   rules,
 };
 
