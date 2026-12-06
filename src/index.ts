@@ -17,7 +17,7 @@ const recommended: Linter.Config = {
   name: "shadcn-extra/recommended",
   rules: {
     "shadcn-extra/require-item-group": "error",
-    "shadcn-extra/max-text-length": ["error", { Button: 24 }],
+    "shadcn-extra/max-text-length": ["error", { Button: 24, TabsTrigger: 20, "Tabs.Trigger": 20 }],
     "shadcn-extra/max-variant-uses": ["error", { Button: { default: 1 } }],
   },
 };
